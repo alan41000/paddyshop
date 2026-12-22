@@ -2,7 +2,7 @@
 
 return [
     // 默认使用的数据库连接配置
-    'default'         => env('DB_DRIVER', 'mysql'),
+    'default'         => env('DB_DRIVER', env('DB_TYPE', 'mysql')),
 
     // 自定义时间查询规则
     'time_query_rule' => [],
@@ -22,13 +22,13 @@ return [
     'connections'     => [
         'mysql' => [
             // 数据库类型
-            'type'            => env('DB_TYPE', 'mysql'),
+            'type'            => 'mysql',
             // 服务器地址
             'hostname'        => env('DB_HOST', '127.0.0.1'),
             // 数据库名
             'database'        => env('DB_NAME', ''),
             // 用户名
-            'username'        => env('DB_USER', 'root'),
+            'username'        => env('DB_USER', ''),
             // 密码
             'password'        => env('DB_PASS', ''),
             // 端口
@@ -53,11 +53,27 @@ return [
             // 是否需要断线重连
             'break_reconnect' => false,
             // 监听SQL
-            'trigger_sql'     => env('APP_DEBUG', true),
+            'trigger_sql'     => false,
             // 开启字段缓存
             'fields_cache'    => false,
         ],
 
-        // 更多的数据库配置信息
+        'pgsql' => [
+            'type'            => 'pgsql',
+            'hostname'        => env('DB_HOST', '127.0.0.1'),
+            'database'        => env('DB_NAME', ''),
+            'username'        => env('DB_USER', ''),
+            'password'        => env('DB_PASS', ''),
+            'hostport'        => env('DB_PORT', '5432'),
+            'params'          => [],
+            'charset'         => env('DB_CHARSET', 'utf8'),
+            'prefix'          => env('DB_PREFIX', ''),
+            'deploy'          => 0,
+            'rw_separate'     => false,
+            'fields_strict'   => true,
+            'break_reconnect' => false,
+            'trigger_sql'     => false,
+            'fields_cache'    => false,
+        ],
     ],
 ];

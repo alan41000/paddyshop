@@ -1,77 +1,34 @@
-![](https://www.thinkphp.cn/uploads/images/20230630/300c856765af4d8ae758c503185f8739.png)
+# PaddyShop v2 Backend
 
-ThinkPHP 8
-===============
+本仓库是基于现有 ThinkPHP 8 骨架完善的独立后端工程，负责服务端用例、数据访问和 API。当前仅工程基础，没有商城业务模块或业务表。
 
-## 特性
+Windows 编辑源码，Linux 运行与测试；沿用现有部署流程，不重新初始化项目。HTTP Web 根目录为 `public/`，原 `think`、`public/index.php`、provider、中间件与原成功路由保留。
 
-* 基于PHP`8.0+`重构
-* 升级`PSR`依赖
-* 依赖`think-orm`3.0+版本
-* 全新的`think-dumper`服务，支持远程调试
-* 支持`6.0`/`6.1`无缝升级
+## 开发入口
 
-> ThinkPHP8的运行环境要求PHP8.0+
+先阅读 [AGENTS.md](AGENTS.md)，再阅读 [实际架构](docs/architecture/BACKEND_ARCHITECTURE.md)、[代码与配置](docs/standards/CODE_STANDARDS.md)、[API 候选机制](docs/standards/API_STANDARDS.md)、[异常日志](docs/standards/EXCEPTION_AND_LOGGING.md)、[双库要求](docs/standards/DATABASE_COMPATIBILITY.md) 和 [测试规范](docs/testing/TESTING_STANDARDS.md)。
 
-现在开始，你可以使用官方提供的[ThinkChat](https://chat.topthink.com/)，让你在学习ThinkPHP的旅途中享受私人AI助理服务！
+当前 composer.json 声明 PHP >=8.0、TP ^8.0；现有 composer.lock 锁定 TP 8.1.4、ORM 4.0.51。锁定生产依赖实际要求 PHP >=8.2，完整开发依赖要求 >=8.4.1。这是现有依赖事实，不是已批准的项目 PHP 支持矩阵；本次没有升级依赖。不要使用 `--ignore-platform-reqs`。
 
-![](https://www.topthink.com/uploads/assistant/20230630/4d1a3f0ad2958b49bb8189b7ef824cb0.png)
+## Linux 使用
 
-ThinkPHP生态服务由[顶想云](https://www.topthink.com)（TOPThink Cloud）提供，为生态提供专业的开发者服务和价值之选。
+依现有流程安装锁定依赖；首次建立本地配置时从 `.env.example` 复制 `.env`，已有 `.env` 不覆盖。设置 DB_DRIVER=mysql 或 pgsql，并配置所选数据库的 DB_*。旧 `.example.env` 保留为同步模板。真实凭据和 runtime 不进入 Git。
 
-## 文档
+```sh
+composer install
+composer check-platform-reqs
+composer lint
+composer test
+# 显式配置独立 DB_TEST_* 测试库后：
+composer test:database
+```
 
-[完全开发手册](https://doc.thinkphp.cn)
+生产依赖安装按部署要求使用 `--no-dev`，在 Linux 执行，不改变既有 SSH/PhpStorm 配置。保留的上游 `.travis.yml` 不是本项目的测试或发布入口，不要执行其中旧依赖安装/发布步骤；CI 选型待定。
 
+`GET /health` 仅作进程存活检查，返回 Backend 候选响应 `{"code":"OK","message":"Success","data":{"status":"ok"}}`，不检查数据库。`/`、`/think`、`/hello/:name` 原成功行为保留。异常统一返回安全 JSON，详情见 API 文档；响应尚未批准为 Web/Admin 正式合同。
 
-## 赞助
+## 当前验收状态
 
-全新的[赞助计划](https://www.thinkphp.cn/sponsor)可以让你通过我们的网站、手册、欢迎页及GIT仓库获得巨大曝光，同时提升企业的品牌声誉，也更好保障ThinkPHP的可持续发展。
+本次完成代码与静态检查；按用户回复未连接 Linux 或执行运行测试。MySQL 8.4.4 已安装为用户提供信息，新探针尚未实跑；PostgreSQL 部署未确认，全部运行验证待完成。不要将测试入口存在解释为测试通过。
 
-[![](https://www.thinkphp.cn/sponsor/special.svg)](https://www.thinkphp.cn/sponsor/special)
-
-[![](https://www.thinkphp.cn/sponsor.svg)](https://www.thinkphp.cn/sponsor)
-
-## 安装
-
-~~~
-composer create-project topthink/think tp
-~~~
-
-启动服务
-
-~~~
-cd tp
-php think run
-~~~
-
-然后就可以在浏览器中访问
-
-~~~
-http://localhost:8000
-~~~
-
-如果需要更新框架使用
-~~~
-composer update topthink/framework
-~~~
-
-## 命名规范
-
-`ThinkPHP`遵循PSR-2命名规范和PSR-4自动加载规范。
-
-## 参与开发
-
-直接提交PR或者Issue即可
-
-## 版权信息
-
-ThinkPHP遵循Apache2开源协议发布，并提供免费使用。
-
-本项目包含的第三方源码和二进制文件之版权信息另行标注。
-
-版权所有Copyright © 2006-2024 by ThinkPHP (http://thinkphp.cn) All rights reserved。
-
-ThinkPHP® 商标和著作权所有者为上海顶想信息科技有限公司。
-
-更多细节参阅 [LICENSE.txt](LICENSE.txt)
+详细审查、文件列表、命令证据、待决策与未完成项见 [实施报告](docs/architecture/BACKEND_FOUNDATION_IMPLEMENTATION_REPORT.md)。保留原 ThinkPHP Apache-2.0 许可，见 [LICENSE.txt](LICENSE.txt)。

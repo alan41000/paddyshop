@@ -41,6 +41,9 @@
         "preferred-install": "dist"
     },
     "scripts": {
+        "test": "@php tests/run.php",
+        "test:database": "@php tests/Database/run.php",
+        "lint": "@php tests/lint.php",
         "post-autoload-dump": [
             "@php think service:discover",
             "@php think vendor:publish"

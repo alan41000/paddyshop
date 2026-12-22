@@ -10,6 +10,8 @@
 // +----------------------------------------------------------------------
 use think\facade\Route;
 
+Route::get('health', '\\app\\controller\\Health@index')->completeMatch();
+
 Route::get('think', function () {
     return 'hello,ThinkPHP8!';
 });

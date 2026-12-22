@@ -1,7 +1,6 @@
 *.log
 .env
 composer.phar
-composer.lock
 .DS_Store
 Thumbs.db
 /.idea
@@ -10,3 +9,7 @@ Thumbs.db
 /.settings
 /.buildpath
 /.project
+/runtime/*
+!/runtime/.gitignore
+.env.*
+!.env.example
