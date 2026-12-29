@@ -9,6 +9,9 @@
 // | Author: liu21st <liu21st@gmail.com>
 // +----------------------------------------------------------------------
 use think\facade\Route;
+use app\Modules\User\Presentation\Http\Controller\AuthController;
+use app\Modules\User\Presentation\Http\Controller\UserController;
+use app\Modules\User\Presentation\Http\Middleware\UserAuthMiddleware;
 
 Route::get('health', '\\app\\controller\\Health@index')->completeMatch();
 
@@ -17,3 +20,16 @@ Route::get('think', function () {
 });
 
 Route::get('hello/:name', 'index/hello');
+
+$authController = '\\' . AuthController::class;
+$userController = '\\' . UserController::class;
+Route::post('api/v1/auth/register', $authController . '@register');
+Route::post('api/v1/auth/login', $authController . '@login');
+Route::post('api/v1/auth/refresh', $authController . '@refresh')->middleware(UserAuthMiddleware::class);
+Route::post('api/v1/auth/logout', $authController . '@logout')->middleware(UserAuthMiddleware::class);
+Route::post('api/v1/auth/logout-all', $authController . '@logoutAll')->middleware(UserAuthMiddleware::class);
+Route::get('api/v1/user/profile', $userController . '@profile')->middleware(UserAuthMiddleware::class);
+Route::put('api/v1/user/profile', $userController . '@updateProfile')->middleware(UserAuthMiddleware::class);
+Route::put('api/v1/user/password', $userController . '@changePassword')->middleware(UserAuthMiddleware::class);
+Route::get('api/v1/user/sessions', $userController . '@sessions')->middleware(UserAuthMiddleware::class);
+Route::delete('api/v1/user/sessions/:id', $userController . '@revokeSession')->middleware(UserAuthMiddleware::class);

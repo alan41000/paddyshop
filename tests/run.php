@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Independent processes prevent container, request and facade state leaking between cases.
 $cases = [
     ['Unit/foundation.php'],
+    ['Unit/user_auth.php'],
     ['Integration/http.php', ''],
     ['Integration/http.php', 'health'],
     ['Integration/http.php', 'foundation-probe/module'],
@@ -12,6 +13,10 @@ $cases = [
     ['Integration/http.php', 'foundation-probe/valid'],
     ['Integration/http.php', 'foundation-probe/invalid'],
     ['Integration/http.php', 'foundation-probe/business'],
+    ['Integration/http.php', 'foundation-probe/invalid-credentials'],
+    ['Integration/http.php', 'foundation-probe/invalid-session'],
+    ['Integration/http.php', 'foundation-probe/missing-session'],
+    ['Integration/http.php', 'foundation-probe/rate-limited'],
     ['Integration/http.php', 'foundation-probe/auth'],
     ['Integration/http.php', 'foundation-probe/forbidden'],
     ['Integration/http.php', 'foundation-probe/missing'],

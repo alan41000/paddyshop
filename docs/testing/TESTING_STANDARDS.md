@@ -23,8 +23,8 @@ composer test:database
 
 | 层次 | 入口与内容 |
 | --- | --- |
-| Unit/基础 | tests/Unit/foundation.php：响应、分页边界、两驱动配置、PSR-4 根映射及非业务模块 fixture |
-| Integration/HTTP | tests/Integration/http.php：真实 TP8 Http::run、旧路由、健康检查、验证成功/失败、业务/401/403/404/500、提前响应、错误日志实际落盘、秘密不泄漏 |
+| Unit/基础 | tests/Unit/foundation.php：响应、分页边界、两驱动配置、PSR-4 根映射及非业务模块 fixture；tests/Unit/user_auth.php：User 用例、Token 哈希/轮换/重放、会话撤销/过期、密码哈希与输入验证（内存 fake，不证明数据库行为） |
+| Integration/HTTP | tests/Integration/http.php：真实 TP8 Http::run、旧路由、健康检查、验证成功/失败、业务/401/403/404/429/500、提前响应、错误日志实际落盘、秘密不泄漏 |
 | Database | tests/Database/run.php：真实驱动和专用测试库的临时 schema、CRUD、分页、唯一性、事务 |
 
 HTTP 管线测试不启动网络服务器，不能替代 Nginx/FPM/网络部署验证。数据库异常映射用 PDOException 哨兵，仅测 HTTP 边界，不是数据库兼容测试。模块 fixture 仅注册测试路径，没有生产业务模块。暂无领域业务逻辑，不制造空单元测试。

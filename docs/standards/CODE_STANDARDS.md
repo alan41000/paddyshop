@@ -1,6 +1,6 @@
 # 代码、验证与配置
 
-新增 PHP 遵循 PSR-12、PSR-4；单类单文件，路径大小写与命名空间一致。新增文件使用 `declare(strict_types=1)`，尽可能声明参数和返回类型，不为了类型整洁重写骨架。不引入未使用接口、基类、依赖或复杂全局静态服务。`ApiResponse` 是 HTTP 纯工厂；业务层不得引用它。
+新增 PHP 遵循 PSR-12、PSR-4；单类单文件，路径大小写与命名空间一致。新增文件使用 `declare(strict_types=1)`，尽可能声明参数和返回类型，不为了类型整洁重写骨架。不引入未使用接口、基类、依赖或复杂全局静态服务。`ApiResponse` 是 HTTP 纯工厂；业务层不得引用它。数据库访问遵循决策 006：Domain Repository interface → Infrastructure Repository → 同模块 Infrastructure ThinkPHP Model；禁止 Application/Domain 直接访问 ORM，Model 不承载业务规则且不跨层泄漏。
 
 ## Controller 与请求验证
 

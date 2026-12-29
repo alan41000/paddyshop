@@ -1,6 +1,6 @@
 # PaddyShop v2 Backend
 
-本仓库是基于现有 ThinkPHP 8 骨架完善的独立后端工程，负责服务端用例、数据访问和 API。当前仅工程基础，没有商城业务模块或业务表。
+本仓库是基于现有 ThinkPHP 8 骨架完善的独立后端工程，负责服务端用例、数据访问和 API。当前包含工程基础和首个 User 消费者账户/认证模块；其他商城业务模块尚未实现。
 
 Windows 编辑源码，Linux 运行与测试；沿用现有部署流程，不重新初始化项目。HTTP Web 根目录为 `public/`，原 `think`、`public/index.php`、provider、中间件与原成功路由保留。
 
@@ -26,6 +26,8 @@ composer test:database
 生产依赖安装按部署要求使用 `--no-dev`，在 Linux 执行，不改变既有 SSH/PhpStorm 配置。保留的上游 `.travis.yml` 不是本项目的测试或发布入口，不要执行其中旧依赖安装/发布步骤；CI 选型待定。
 
 `GET /health` 仅作进程存活检查，返回 Backend 候选响应 `{"code":"OK","message":"Success","data":{"status":"ok"}}`，不检查数据库。`/`、`/think`、`/hello/:name` 原成功行为保留。异常统一返回安全 JSON，详情见 API 文档；响应尚未批准为 Web/Admin 正式合同。
+
+User 模块路由、Repository + ThinkPHP Model 持久化、Session 轮换、错误状态、频率限制边界和未完成项见 [User 模块说明](docs/architecture/USER_MODULE.md)；全局决定见根目录决策 006。
 
 ## 当前验收状态
 

@@ -2,6 +2,12 @@
 
 同一套业务代码支持两库；不得把 PostgreSQL 当作未来可选项。当前仅新增配置与真实测试入口，不代表已通过双库验证。
 
+## 数据访问分层
+
+依已批准决策 006，模块数据访问统一使用 Repository + ThinkPHP Model。Domain 定义实际需要的 Repository 接口；Infrastructure Repository 调用同模块 Infrastructure Model。Model 只配置表名、主键、字段 schema/类型、时间戳及 ORM 持久化能力，不承载业务规则。Repository 对外维持数组或明确的 Domain Entity 返回契约，不能泄漏 Model。Application/Domain 不得直接使用 `think\facade\Db`、实例化 Model 或编写 SQL。复杂查询可以留在 Infrastructure Repository 中，并说明数据库兼容性及验证证据。
+
+TP8 Model 通过配置的默认连接访问当前 DB_DRIVER 对应连接；禁止在通用 Model 中写 MySQL 专属语法。采用 Model 只确立 ORM 入口，不构成 MySQL/PostgreSQL 兼容验证证据。
+
 ## 配置
 
 `config/database.php` 提供固定类型 `mysql` 与 `pgsql` 连接，DB_DRIVER 选择当前连接，未设置时兼容旧 DB_TYPE；统一 DB_HOST/NAME/USER/PASS/PORT/CHARSET/PREFIX 配置选中的库。切换时需同时确认端口、编码和凭据，MySQL 默认 3306/utf8mb4，PostgreSQL 默认 5432/utf8。不要求同时连接两库，不引入额外 ORM。PostgreSQL 驱动来自现有 think-orm，运行主机仍须具备 pdo_pgsql；配置存在不证明驱动或服务器可用。

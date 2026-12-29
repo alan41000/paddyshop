@@ -38,6 +38,16 @@ $app->route->get('foundation-probe/invalid', $validationAction);
 $app->route->get('foundation-probe/business', function () {
     throw new BusinessException('PROBE_REJECTED', 'Operation rejected');
 });
+foreach ([
+    'invalid-credentials' => 'INVALID_CREDENTIALS',
+    'invalid-session' => 'SESSION_INVALID',
+    'missing-session' => 'SESSION_NOT_FOUND',
+    'rate-limited' => 'AUTH_RATE_LIMITED',
+] as $suffix => $code) {
+    $app->route->get('foundation-probe/' . $suffix, function () use ($code) {
+        throw new BusinessException($code, 'Safe public message');
+    });
+}
 foreach (['auth' => 401, 'forbidden' => 403, 'missing' => 404] as $suffix => $status) {
     $app->route->get('foundation-probe/' . $suffix, function () use ($status) {
         throw new HttpException($status, 'secret-http-message');
@@ -57,6 +67,9 @@ $response = $app->http->run($request);
 $expectedStatus = match ($path) {
     'foundation-probe/invalid' => 422,
     'foundation-probe/business' => 409,
+    'foundation-probe/invalid-credentials', 'foundation-probe/invalid-session' => 401,
+    'foundation-probe/missing-session' => 404,
+    'foundation-probe/rate-limited' => 429,
     'foundation-probe/auth' => 401,
     'foundation-probe/forbidden' => 403,
     'foundation-probe/missing', 'foundation-nonexistent-controller/index' => 404,
@@ -83,9 +96,15 @@ if ($path === '') {
         }
     } else {
         check($data['data'] === null && strlen($data['error_id']) === 24, 'error envelope');
-        check($data['code'] === match ($expectedStatus) {
+        check($data['code'] === match ($path) {
+            'foundation-probe/invalid-credentials' => 'INVALID_CREDENTIALS',
+            'foundation-probe/invalid-session' => 'SESSION_INVALID',
+            'foundation-probe/missing-session' => 'SESSION_NOT_FOUND',
+            'foundation-probe/rate-limited' => 'AUTH_RATE_LIMITED',
+            default => match ($expectedStatus) {
             422 => 'VALIDATION_ERROR', 409 => 'PROBE_REJECTED', 401 => 'UNAUTHENTICATED',
             403 => 'FORBIDDEN', 404 => 'NOT_FOUND', default => 'INTERNAL_ERROR',
+            },
         }, 'error code');
     }
 }

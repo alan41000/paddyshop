@@ -56,7 +56,13 @@ class ExceptionHandle extends Handle
         $message = 'Internal server error';
         $headers = [];
         if ($e instanceof BusinessException) {
-            [$status, $code, $message] = [409, $e->errorCode(), $e->getMessage()];
+            $status = match ($e->errorCode()) {
+                'INVALID_CREDENTIALS', 'SESSION_INVALID' => 401,
+                'SESSION_NOT_FOUND' => 404,
+                'AUTH_RATE_LIMITED' => 429,
+                default => 409,
+            };
+            [$code, $message] = [$e->errorCode(), $e->getMessage()];
         } elseif ($e instanceof ValidateException) {
             // Do not echo submitted values or arbitrary validator messages.
             [$status, $code, $message] = [422, 'VALIDATION_ERROR', 'Request validation failed'];

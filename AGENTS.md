@@ -9,6 +9,7 @@
 - HTTP：[API_STANDARDS](docs/standards/API_STANDARDS.md)。当前响应仅为 Backend 内部候选机制，跨仓库合同仍待批准；不得自行指定认证、API 版本。
 - 异常日志：[EXCEPTION_AND_LOGGING](docs/standards/EXCEPTION_AND_LOGGING.md)。不返回内部异常；不记录凭据、请求体或原始 SQL。
 - 数据库：[DATABASE_COMPATIBILITY](docs/standards/DATABASE_COMPATIBILITY.md)。同一实现支持两库；分别实测才能报告兼容。
+- 持久化：遵循根目录已批准决策 006，采用 Domain Repository 接口 → Infrastructure Repository → 同模块 Infrastructure ThinkPHP Model。Model 不放 Domain、不承载业务逻辑，Application/Domain 不直接访问 Model/Db/SQL。
 - 验收：[TESTING_STANDARDS](docs/testing/TESTING_STANDARDS.md)。Windows 编辑源码，Linux 运行测试；如未运行，如实列出原因。
 
 现有 Linux 测试入口：`composer lint`、`composer test`、独立配置后 `composer test:database`。无 Composer 时可运行对应 `php tests/...` 脚本。不得以脚本存在代替测试通过；不得使用 `--ignore-platform-reqs` 掩盖版本不匹配。

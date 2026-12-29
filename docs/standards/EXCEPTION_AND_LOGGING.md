@@ -5,7 +5,7 @@ HTTP 统一入口为现有 `app/ExceptionHandle.php`，由原 `app/provider.php`
 ## 分类
 
 - 输入验证：TP8 ValidateException，422，固定安全消息。
-- 业务失败：无框架依赖的 BusinessException，稳定大写错误标识与显式可公开消息。不得放 SQL、动态敏感输入、路径或原始基础设施消息；不将数据库异常包装成业务异常隐藏故障。模块可按真实规则定义自己的失败契约，不建立复杂异常继承树。
+- 业务失败：无框架依赖的 BusinessException，稳定大写错误标识与显式可公开消息。默认映射 409；User 模块的 `INVALID_CREDENTIALS` / `SESSION_INVALID` 映射 401、`SESSION_NOT_FOUND` 映射 404、`AUTH_RATE_LIMITED` 映射 429，见 [USER_MODULE](../architecture/USER_MODULE.md)。不得放 SQL、动态敏感输入、路径或原始基础设施消息；不将数据库异常包装成业务异常隐藏故障。模块可按真实规则定义自己的失败契约，不建立复杂异常继承树。
 - 未认证、权限、资源：HTTP 边界用 HttpException(401/403/404)，无认证实现。ORM DataNotFoundException/ModelNotFoundException 映射 404。
 - 数据库异常和其他未知 Throwable：500，客户端固定 INTERNAL_ERROR。HttpException ≥500 同样记录错误，原始消息不外发。
 - HttpResponseException：保留明确构造的响应；仅允许在 HTTP 边界使用。绕过 envelope 是框架保留能力，调用方仍须保证响应不泄密。
