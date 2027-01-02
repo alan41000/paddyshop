@@ -71,6 +71,8 @@ class ExceptionHandle extends Handle
                 'ADMIN_RATE_LIMITED' => 429,
                 'INVALID_CREDENTIALS', 'SESSION_INVALID' => 401,
                 'SESSION_NOT_FOUND' => 404,
+                'ADDRESS_NOT_FOUND' => 404,
+                'ADDRESS_REGION_INVALID' => 422,
                 'AUTH_RATE_LIMITED' => 429,
                 default => 409,
             };

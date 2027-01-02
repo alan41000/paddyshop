@@ -5,6 +5,7 @@ declare(strict_types=1);
 $cases = [
     ['Unit/foundation.php'],
     ['Unit/user_auth.php'],
+    ['Unit/user_addresses.php'],
     ['Unit/admin.php'],
     ['Integration/admin_http.php'],
     ['Integration/admin_http.php', 'me'],
