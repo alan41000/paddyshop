@@ -40,3 +40,13 @@ Migration 运行器未选型，正式迁移验收待完成；当前只测临时�
 本阶段使用无新增依赖的轻量 smoke runner，足以保护少量工程边界。长期建议 PHPUnit；例如确认 PHP ≥8.3 后可评估仍受维护的 PHPUnit 12 `^12.5`，但当前 PHP 下限未批准，故不安装、不把该版本作为项目事实。正式接入时重新核对维护周期、PHP 兼容、许可证及传递依赖，并迁移现有有价值用例。格式工具可评估 PHP_CodeSniffer/PSR-12，静态分析可评估 PHPStan；本次均未安装。
 
 每次交付记录实际命令、退出码、数据库实际版本、覆盖与缺口。未执行的测试必须列为待验证；只连接成功、脚本存在或静态阅读均不算功能验收通过。
+
+## Admin 测试入口（本次未运行）
+
+- `php tests/Unit/admin.php`：内存 Repository 验证认证、过期/撤销/轮换、RBAC、禁用、越权、自我提权拒绝、超级管理员、菜单、输入、关联批次回滚及文件限流。失败 CAS 回滚为模拟测试，不等于真实并发。
+- `php tests/Integration/admin_http.php <case>`：真实 TP8 Http::run 配合内存 Repository，覆盖登录、401/403、无路由声明、路径后缀、分页和嵌套输入、JSON PUT、路由 ID 防覆盖、no-store 与日志脱敏。13 个 HTTP 场景已加入 `composer test`。
+- `php tests/Database/admin.php`：单独选择 MySQL 或 PostgreSQL，要求 DB_TEST_DRIVER/NAME/USER/PASS，DB_TEST_NAME 必须不同于 DB_NAME，并显式 DB_TEST_ADMIN_ALLOW_DDL=1。脚本读取对应完整 SQL，仅在专用测试库创建随机 admtest_ 前缀的六张表及约束，finally 逆序删除。不会对正式业务表建表/删表，不是 Migration。被强制终止时可能遗留本次随机前缀测试表，应由测试库维护者按报告表名清理。
+
+数据库入口运行共享业务场景及两个独立 PHP 进程的并发刷新：双方先验证旧 Token，再一起释放，断言只有一个刷新成功、没有多余替代会话。需要 proc_open；不可用退出 2，不记为通过。子进程凭据来自 DB_TEST_*，Token 仅通过 stdin，不出现在命令参数。缺配置退出 2，失败退出 1。两库必须分别实测，脚本存在不证明通过。
+
+按用户本次回复，全部 PHP/Composer/HTTP/数据库运行验证由用户自行完成；本次只进行静态检查。

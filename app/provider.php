@@ -12,6 +12,8 @@ use app\Request;
 
 // 容器Provider定义文件
 return [
+    \app\Modules\Admin\Domain\Repository\AdminRepository::class => \app\Modules\Admin\Infrastructure\Persistence\ThinkPhpAdminRepository::class,
+    \app\Modules\Admin\Application\Contract\LoginRateLimiter::class => \app\Modules\Admin\Infrastructure\Security\FileLoginRateLimiter::class,
     'think\Request'          => Request::class,
     'think\exception\Handle' => ExceptionHandle::class,
     UserAccountRepository::class => ThinkPhpUserAccountRepository::class,

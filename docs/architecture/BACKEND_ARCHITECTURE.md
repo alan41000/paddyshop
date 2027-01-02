@@ -34,7 +34,7 @@ tests/Fixtures/Module/    # 非业务模块命名空间 fixture，仅测试加�
 
 依赖方向为 Presentation → Application → Domain；Infrastructure 依赖并实现 Domain Repository 契约，在组合入口接线。模块持久化使用 Repository + ThinkPHP Model：Model 仅在模块 Infrastructure/Persistence/Model 内映射数据库表和 ORM 能力；Repository 是 Application/Domain 的唯一持久化入口，并把 ORM 结果转换为既定数组或 Domain Entity 契约。Application/Domain 不直接调用 Model、Db facade 或 SQL；Domain 不依赖 ThinkPHP。禁止循环依赖。简单 CRUD 可省略不必要的实体和抽象，但已确定需要持久化时仍经 Repository；事务归用例边界，隔离具体连接使用有实际用途的契约。
 
-其他模块只通过明确公开的应用能力/契约协作，禁止直接引用对方内部 ORM、Infrastructure 或私有领域实现。新增调用时记录提供方、调用方及接口，在代码评审中检查依赖和循环。本阶段没有模块，因此没有预建模块注册器、总线或自动扫描系统。
+其他模块只通过明确公开的应用能力/契约协作，禁止直接引用对方内部 ORM、Infrastructure 或私有领域实现。新增调用时记录提供方、调用方及接口，在代码评审中检查依赖和循环。现有模块直接使用显式路由和容器绑定，没有预建模块注册器、总线或自动扫描系统。
 
 `Shared` 只容纳稳定通用技术能力。当前两项为全局 HTTP 边界的直接需求；不得把业务规则、模块私有 Repository 或流程搬入 Shared，不创建 Common/Helper/Service 杂物目录。
 
@@ -43,3 +43,7 @@ User 模块具体 Model 与 Repository 关系及本决策边界见 [USER_MODULE]
 Composer 已有 `app\\` → `app/` PSR-4，天然覆盖 Modules、Shared，不重复添加映射。模块 Controller 可通过 TP8 显式全限定类路由接入；当前 Health 已使用相同机制。测试 fixture 覆盖 Composer 前缀解析与显式模块类路由，但尚未实跑，不代表生产模块自动发现。
 
 保留全局 `app/middleware.php` 和 TP8 控制器中间件机制，无实际需求时不增加空中间件。未改框架源码、运行入口、默认欢迎页、默认时区或骨架时间戳策略；后两者只是既有默认值，不是已批准的项目全局数据策略。
+
+## Admin 业务模块
+
+新增 `app/Modules/Admin/`，认证与授权分离为应用服务，六个 Model 对应既有后台表。AdminAccessService 是后续后台模块公开调用的授权入口；没有消费者 User 认证依赖。目录、路由声明与边界见 [ADMIN_MODULE](ADMIN_MODULE.md)。

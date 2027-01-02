@@ -21,3 +21,7 @@ HTTP 统一入口为现有 `app/ExceptionHandle.php`，由原 `app/provider.php`
 当前安全 allowlist 仅针对本次统一异常报告；它不是全局自由文本脱敏器，未来新增日志调用必须检查字段。框架其他扩展的独立日志路径也须单独评审。SQL 监听已关闭，不因 APP_DEBUG 自动打开；不得未经评估开启 trace、SQL 监听或直接 parent::report 恢复原始异常记录。
 
 错误落盘依赖文件权限、磁盘及 HTTP end；日志设施失败是运维故障，不伪报已落盘。测试校验 HTTP 500 后 error_id 真正写入文件及秘密哨兵不出现。日志保留周期、采集、访问权限、告警和备份策略待部署阶段确定，本次未设置未经确认的保留天数。
+
+## Admin 安全事件与错误
+
+Admin 安全拒绝以 warning 记录 `admin_security_rejection` 和固定白名单错误码，不记录原始异常消息、身份凭据、Token 或请求内容。`ADMIN_INVALID_CREDENTIALS`、`ADMIN_SESSION_INVALID` 为 401；`ADMIN_FORBIDDEN` 为 403；`ADMIN_NOT_FOUND` 为 404；`ADMIN_INPUT_INVALID` 为 422；`ADMIN_RATE_LIMITED` 为 429；其余明确冲突/保护为 409。Admin 失败响应不缓存，401 带 Bearer challenge。

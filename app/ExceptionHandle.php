@@ -26,6 +26,13 @@ class ExceptionHandle extends Handle
 
     public function report(Throwable $exception): void
     {
+        if ($exception instanceof BusinessException && in_array($exception->errorCode(), [
+            'ADMIN_INVALID_CREDENTIALS', 'ADMIN_SESSION_INVALID', 'ADMIN_FORBIDDEN', 'ADMIN_RATE_LIMITED',
+        ], true)) {
+            $this->app->log->record(json_encode([
+                'event' => 'admin_security_rejection', 'code' => $exception->errorCode(),
+            ], JSON_THROW_ON_ERROR), 'warning');
+        }
         if (
             $exception instanceof HttpResponseException || $exception instanceof BusinessException
             || $exception instanceof ValidateException || $exception instanceof DataNotFoundException
@@ -57,12 +64,23 @@ class ExceptionHandle extends Handle
         $headers = [];
         if ($e instanceof BusinessException) {
             $status = match ($e->errorCode()) {
+                'ADMIN_INVALID_CREDENTIALS', 'ADMIN_SESSION_INVALID' => 401,
+                'ADMIN_FORBIDDEN' => 403,
+                'ADMIN_NOT_FOUND' => 404,
+                'ADMIN_INPUT_INVALID' => 422,
+                'ADMIN_RATE_LIMITED' => 429,
                 'INVALID_CREDENTIALS', 'SESSION_INVALID' => 401,
                 'SESSION_NOT_FOUND' => 404,
                 'AUTH_RATE_LIMITED' => 429,
                 default => 409,
             };
             [$code, $message] = [$e->errorCode(), $e->getMessage()];
+            if (str_starts_with($code, 'ADMIN_')) {
+                $headers['Cache-Control'] = 'no-store';
+                if ($status === 401) {
+                    $headers['WWW-Authenticate'] = 'Bearer';
+                }
+            }
         } elseif ($e instanceof ValidateException) {
             // Do not echo submitted values or arbitrary validator messages.
             [$status, $code, $message] = [422, 'VALIDATION_ERROR', 'Request validation failed'];

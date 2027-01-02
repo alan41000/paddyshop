@@ -34,3 +34,5 @@ User 模块路由、Repository + ThinkPHP Model 持久化、Session 轮换、错
 本次完成代码与静态检查；按用户回复未连接 Linux 或执行运行测试。MySQL 8.4.4 已安装为用户提供信息，新探针尚未实跑；PostgreSQL 部署未确认，全部运行验证待完成。不要将测试入口存在解释为测试通过。
 
 详细审查、文件列表、命令证据、待决策与未完成项见 [实施报告](docs/architecture/BACKEND_FOUNDATION_IMPLEMENTATION_REPORT.md)。保留原 ThinkPHP Apache-2.0 许可，见 [LICENSE.txt](LICENSE.txt)。
+
+Admin 管理员认证、独立会话、多角色 RBAC、权限/菜单管理和安全初始化见 [Admin 模块说明](docs/architecture/ADMIN_MODULE.md)、[Admin API](docs/api/ADMIN_API.md) 和 [开发报告](docs/architecture/ADMIN_IMPLEMENTATION_REPORT.md)。首次空安装使用 `php think admin:initialize <username>` 并隐藏输入密码。按用户要求，本次未执行 PHP/Composer/HTTP/数据库运行测试。

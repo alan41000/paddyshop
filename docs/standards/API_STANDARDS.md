@@ -25,10 +25,14 @@
 | 请求错误/方法/限流 | 400/405/429 | BAD_REQUEST / METHOD_NOT_ALLOWED / TOO_MANY_REQUESTS |
 | 数据库及未知系统错误 | 500 | INTERNAL_ERROR |
 
-其他 HttpException 保留 HTTP 状态与头，消息使用通用 HTTP_ERROR 或 INTERNAL_ERROR，不转发异常原文。401 只是异常映射，尚未实现身份或权限校验；若未来认证协议需要 challenge，边界显式提供正确头。不得因存在 401/403 分支宣称已实现认证授权。
+其他 HttpException 保留 HTTP 状态与头，消息使用通用 HTTP_ERROR 或 INTERNAL_ERROR，不转发异常原文。身份和权限检查由 User/Admin 模块独立实现；Admin 401 带 Bearer challenge。错误状态映射本身不能替代认证授权。
 
 `ApiResponse::page($items, $total, $page, $perPage)` 的 data 为 `items` 与 `pagination: {total, page, per_page}`，页码从 1 开始；total 非负，page/per_page 正数。分页查询的页大小上限和显式稳定排序由每个请求/用例验证，工厂不查询数据库、不接受 ORM 自动序列化。
 
 业务层只返回用例结果或表达业务失败，不引用 Response/Controller。成功资源创建等未来所需状态码、字段级验证错误、业务码目录和错误本地化需随实际需求确定，当前不预建机制。
 
 消费者影响：本次仅修改 Backend，未检查或验证 Web/Admin 调用点，不承诺跨仓库兼容。保留旧成功端点并不表示错误响应变更对所有消费者兼容。
+
+## Admin 本次局部契约
+
+本次任务明确授权 `/admin/v1/`、独立 Bearer 不透明会话和服务端 RBAC。字段、权限声明、错误码及菜单契约见 [ADMIN_API](../api/ADMIN_API.md)，不改变消费者 `/api/v1/`。当前工作区没有可验证的 Admin 前端源码，本次没有宣称前端已适配。Admin 401 带 Bearer challenge。
